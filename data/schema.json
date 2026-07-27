@@ -1,0 +1,179 @@
+{
+  "tables": {
+    "customer": {
+      "description": "Registered customers of the e-commerce platform.",
+      "concepts": ["customer", "user", "buyer", "account", "registered customer"],
+      "columns": ["customer_id", "name", "email", "phone", "registered_date", "status"],
+      "primary_key": "customer_id",
+      "foreign_keys": {}
+    },
+    "cust_addr": {
+      "description": "Customer shipping and billing addresses.",
+      "concepts": ["address", "shipping address", "billing address", "city", "state", "postal code", "default address"],
+      "columns": ["addr_id", "customer_id", "address_line", "city", "state", "postal_code", "is_default"],
+      "primary_key": "addr_id",
+      "foreign_keys": {
+        "customer_id": "customer.customer_id"
+      }
+    },
+    "seller_mst": {
+      "description": "Marketplace sellers who list products for sale.",
+      "concepts": ["seller", "merchant", "vendor", "seller rating"],
+      "columns": ["seller_id", "seller_name", "rating", "joined_date"],
+      "primary_key": "seller_id",
+      "foreign_keys": {}
+    },
+    "category": {
+      "description": "Product categories, including hierarchical parent categories.",
+      "concepts": ["category", "product category", "subcategory", "parent category"],
+      "columns": ["category_id", "category_name", "parent_category_id"],
+      "primary_key": "category_id",
+      "foreign_keys": {
+        "parent_category_id": "category.category_id"
+      }
+    },
+    "product": {
+      "description": "Master product catalog.",
+      "concepts": ["product", "item", "SKU", "brand", "catalog"],
+      "columns": ["product_id", "product_name", "brand", "category_id", "seller_id", "price", "sku"],
+      "primary_key": "product_id",
+      "foreign_keys": {
+        "category_id": "category.category_id",
+        "seller_id": "seller_mst.seller_id"
+      }
+    },
+    "inv_stock": {
+      "description": "Current product inventory levels across warehouses.",
+      "concepts": ["inventory", "stock", "available quantity", "reserved quantity", "warehouse stock", "low on stock"],
+      "columns": ["inv_id", "product_id", "warehouse_id", "available_qty", "reserved_qty"],
+      "primary_key": "inv_id",
+      "foreign_keys": {
+        "product_id": "product.product_id",
+        "warehouse_id": "warehouse.warehouse_id"
+      }
+    },
+    "warehouse": {
+      "description": "Warehouse facility information.",
+      "concepts": ["warehouse", "storage", "inventory location", "fulfillment center"],
+      "columns": ["warehouse_id", "warehouse_name", "location"],
+      "primary_key": "warehouse_id",
+      "foreign_keys": {}
+    },
+    "tbl_ord_hdr": {
+      "description": "Customer order header representing completed/placed customer orders.",
+      "concepts": ["order", "purchase", "purchased", "bought", "buy", "customer order", "transaction", "order date", "order status", "total order amount"],
+      "columns": ["ord_id", "customer_id", "order_date", "sts_cd", "coupon_id", "ship_addr_id", "total_amount"],
+      "primary_key": "ord_id",
+      "foreign_keys": {
+        "customer_id": "customer.customer_id",
+        "coupon_id": "coupon.coupon_id",
+        "ship_addr_id": "cust_addr.addr_id"
+      }
+    },
+    "tbl_ord_item": {
+      "description": "Individual products/line items belonging to an order.",
+      "concepts": ["order item", "purchased product", "product bought", "quantity purchased", "unit price", "discount", "line item"],
+      "columns": ["ord_item_id", "ord_id", "product_id", "qty", "unit_price", "discount_amt"],
+      "primary_key": "ord_item_id",
+      "foreign_keys": {
+        "ord_id": "tbl_ord_hdr.ord_id",
+        "product_id": "product.product_id"
+      }
+    },
+    "pay_trn": {
+      "description": "Payment transactions associated with orders.",
+      "concepts": ["payment", "transaction", "payment method", "payment status", "paid amount", "payment reference"],
+      "columns": ["payment_id", "ord_id", "payment_method", "payment_status", "paid_amount", "payment_ref"],
+      "primary_key": "payment_id",
+      "foreign_keys": {
+        "ord_id": "tbl_ord_hdr.ord_id"
+      }
+    },
+    "ship_hdr": {
+      "description": "Shipment information for orders.",
+      "concepts": ["shipment", "shipping", "carrier", "tracking", "delivery", "delivery status", "shipped date"],
+      "columns": ["ship_id", "ord_id", "warehouse_id", "carrier", "tracking_no", "delivery_status", "shipped_date"],
+      "primary_key": "ship_id",
+      "foreign_keys": {
+        "ord_id": "tbl_ord_hdr.ord_id",
+        "warehouse_id": "warehouse.warehouse_id"
+      }
+    },
+    "return_req": {
+      "description": "Product return requests initiated by customers.",
+      "concepts": ["return", "returned product", "return request", "return reason", "return status"],
+      "columns": ["return_id", "ord_item_id", "return_reason", "return_status"],
+      "primary_key": "return_id",
+      "foreign_keys": {
+        "ord_item_id": "tbl_ord_item.ord_item_id"
+      }
+    },
+    "rfnd_log": {
+      "description": "Refund processing records for returned items.",
+      "concepts": ["refund", "refunded", "refund amount", "refund status", "refund processing"],
+      "columns": ["rfnd_id", "return_id", "payment_id", "refund_amount", "refund_status"],
+      "primary_key": "rfnd_id",
+      "foreign_keys": {
+        "return_id": "return_req.return_id",
+        "payment_id": "pay_trn.payment_id"
+      }
+    },
+    "coupon": {
+      "description": "Coupons and discounts applicable to orders.",
+      "concepts": ["coupon", "coupon code", "promotion", "discount", "discount value", "validity"],
+      "columns": ["coupon_id", "coupon_code", "discount_value", "valid_from", "valid_to"],
+      "primary_key": "coupon_id",
+      "foreign_keys": {}
+    },
+    "review": {
+      "description": "Customer reviews and ratings for products.",
+      "concepts": ["review", "rating", "feedback", "product review", "customer review", "review text"],
+      "columns": ["review_id", "product_id", "customer_id", "rating", "review_text"],
+      "primary_key": "review_id",
+      "foreign_keys": {
+        "product_id": "product.product_id",
+        "customer_id": "customer.customer_id"
+      }
+    },
+    "cart_item": {
+      "description": "Products currently in a customer's shopping cart. A cart item represents something added to the cart but not necessarily purchased; cart is not the same as a completed purchase.",
+      "concepts": ["cart", "shopping cart", "added to cart", "not yet purchased"],
+      "columns": ["cart_item_id", "customer_id", "product_id", "qty", "added_date"],
+      "primary_key": "cart_item_id",
+      "foreign_keys": {
+        "customer_id": "customer.customer_id",
+        "product_id": "product.product_id"
+      }
+    },
+    "wishlist_item": {
+      "description": "Products saved by a customer for future purchase. Wishlisting a product is not the same as purchasing it.",
+      "concepts": ["wishlist", "saved for later", "favorites"],
+      "columns": ["wishlist_item_id", "customer_id", "product_id", "added_date"],
+      "primary_key": "wishlist_item_id",
+      "foreign_keys": {
+        "customer_id": "customer.customer_id",
+        "product_id": "product.product_id"
+      }
+    },
+    "recently_viewed": {
+      "description": "Products recently viewed by a customer. Viewing a product is not the same as purchasing it.",
+      "concepts": ["recently viewed", "viewed", "browsing history", "product views"],
+      "columns": ["view_id", "customer_id", "product_id", "viewed_at"],
+      "primary_key": "view_id",
+      "foreign_keys": {
+        "customer_id": "customer.customer_id",
+        "product_id": "product.product_id"
+      }
+    },
+    "recommendation_log": {
+      "description": "Products recommended to a customer by the recommendation engine. A recommendation is not the same as a view or a purchase.",
+      "concepts": ["recommendation", "recommended products", "suggested products"],
+      "columns": ["rec_id", "customer_id", "product_id", "recommended_at", "reason"],
+      "primary_key": "rec_id",
+      "foreign_keys": {
+        "customer_id": "customer.customer_id",
+        "product_id": "product.product_id"
+      }
+    }
+  }
+}
